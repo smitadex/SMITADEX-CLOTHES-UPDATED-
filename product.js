@@ -103,4 +103,3 @@ import "./firebase.js";
       });
   }
 }());
-(function () {
