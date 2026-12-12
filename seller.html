@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta name="description" content="Manage your SMITADEX MARKET PLACE shop and products.">
+  <title>My Account — SMITADEX MARKET PLACE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="account-page">
+  <div class="announcement">SMITADEX MARKET PLACE <span aria-hidden="true">✳</span> Your shop, all in one place</div>
+  <header class="site-header">
+    <a class="wordmark" href="index.html" aria-label="SMITADEX MARKET PLACE home">SMITADEX<span> MARKET PLACE</span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="clothes.html">Collection</a>
+      <a href="order.html">Orders</a>
+    </nav>
+    <button id="logoutButton" class="header-cta button-plain" type="button">Sign out <span aria-hidden="true">↗</span></button>
+  </header>
+
+  <main class="dashboard-wrap">
+    <section class="dashboard-heading">
+      <div>
+        <p class="eyebrow"><span class="status-dot"></span> ACCOUNT DASHBOARD</p>
+        <h1>Good to see you, <em id="accountName">there.</em></h1>
+        <p id="accountEmail" class="dashboard-subtitle">Your products and marketplace activity, together.</p>
+      </div>
+      <a class="button button-dark" href="clothes.html">View marketplace <span aria-hidden="true">↗</span></a>
+    </section>
+    <p id="dashboardMessage" class="form-message" role="status" aria-live="polite" hidden></p>
+    <p id="dashboardSetupNote" class="setup-note" hidden>Dashboard data is not connected. Check the selected backend and its settings in <code>.env.local</code>.</p>
+
+    <section id="sellerDashboard" class="dashboard-section" hidden>
+      <div class="dashboard-stats">
+        <article class="dashboard-stat"><span>LIVE PRODUCTS</span><strong id="sellerProductCount">—</strong><small>Visible in your shop</small></article>
+        <article class="dashboard-stat"><span>INVENTORY</span><strong id="sellerStockCount">—</strong><small>Items currently available</small></article>
+        <article class="dashboard-stat"><span>ACCOUNT TYPE</span><strong>Seller</strong><small>Manage your own listings</small></article>
+      </div>
+      <div class="dashboard-columns">
+        <section class="dashboard-panel">
+          <div class="panel-heading"><div><p class="eyebrow">ADD TO YOUR SHOP</p><h2>New product</h2></div></div>
+          <form id="productForm" class="dashboard-form">
+            <label for="productName">Product name<input id="productName" name="name" maxlength="80" required></label>
+            <label for="productDescription">Short description<textarea id="productDescription" name="description" rows="3" maxlength="300" required></textarea></label>
+            <div class="form-row">
+              <label for="productPrice">Price<input id="productPrice" name="price" type="number" min="0.01" step="0.01" required></label>
+              <label for="productCurrency">Currency<select id="productCurrency" name="currency"><option value="NGN">NGN (₦)</option><option value="USD">USD ($)</option></select></label>
+            </div>
+            <div class="form-row">
+              <label for="productQuantity">Stock<input id="productQuantity" name="quantity" type="number" min="1" step="1" required></label>
+              <label for="productCategory">Category<input id="productCategory" name="category" maxlength="40" placeholder="e.g. Tops" required></label>
+            </div>
+            <label for="productImage">Product image URL <span class="field-hint">Optional — use a publicly accessible image URL.</span><input id="productImage" name="image" type="url" placeholder="https://"></label>
+            <button class="button button-dark" type="submit">Publish product <span aria-hidden="true">↗</span></button>
+          </form>
+        </section>
+        <section class="dashboard-panel">
+          <div class="panel-heading"><div><p class="eyebrow">YOUR LISTINGS</p><h2>Products</h2></div><span id="sellerListingCount" class="catalog-count"></span></div>
+          <div class="table-wrap">
+            <table class="dashboard-table">
+              <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="sellerProductsBody"><tr><td colspan="4">Loading your products…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="ownerDashboard" class="dashboard-section" hidden>
+      <div class="owner-banner">
+        <div><p class="eyebrow">MARKETPLACE OWNER</p><h2>Store overview</h2><p>Owner tools are available only to accounts with the owner role in Firestore.</p></div>
+        <span class="owner-badge">OWNER ACCESS</span>
+      </div>
+      <div class="dashboard-stats">
+        <article class="dashboard-stat"><span>SELLER ACCOUNTS</span><strong id="adminSellerCount">—</strong><small>Registered marketplace sellers</small></article>
+        <article class="dashboard-stat"><span>PRODUCT LISTINGS</span><strong id="adminProductCount">—</strong><small>Across all seller accounts</small></article>
+        <article class="dashboard-stat"><span>ORDER ENQUIRIES</span><strong id="adminOrderCount">—</strong><small>Recent customer requests</small></article>
+      </div>
+      <div class="dashboard-panel dashboard-table-panel">
+        <div class="panel-heading"><div><p class="eyebrow">MARKETPLACE</p><h2>Seller accounts</h2></div></div>
+        <div class="table-wrap">
+          <table class="dashboard-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
+            <tbody id="adminUsersBody"><tr><td colspan="4">Loading seller accounts…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="dashboard-panel dashboard-table-panel">
+        <div class="panel-heading"><div><p class="eyebrow">CATALOGUE</p><h2>All products</h2></div></div>
+        <div class="table-wrap">
+          <table class="dashboard-table">
+            <thead><tr><th>Product</th><th>Seller</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
+            <tbody id="adminProductsBody"><tr><td colspan="5">Loading products…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="dashboard-panel dashboard-table-panel">
+        <div class="panel-heading"><div><p class="eyebrow">CUSTOMER ACTIVITY</p><h2>Order enquiries</h2></div></div>
+        <div class="table-wrap">
+          <table class="dashboard-table">
+            <thead><tr><th>Customer</th><th>Product</th><th>Contact</th><th>Status</th><th>Update</th></tr></thead>
+            <tbody id="adminOrdersBody"><tr><td colspan="5">Loading order enquiries…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="setup-note owner-setup-note">To enable the owner account, create the Firebase Auth user <strong>smitadexowner@gmail.com</strong>, then create its <code>users/{uid}</code> profile with <code>role: "owner"</code> and <code>status: "active"</code>. Never put the account password in website files.</p>
+    </section>
+  </main>
+
+  <script type="module" src="./account.js"></script>
+</body>
+</html>
