@@ -15,7 +15,11 @@ service cloud.firestore {
     match /users/{uid} {
       allow create: if signedIn()
         && request.auth.uid == uid
-        && request.resource.data.role == 'seller'
+        && request.resource.data.role in ['user', 'seller']
+        && (request.resource.data.role != 'seller'
+          || (request.resource.data.whatsappNumber is string
+            && request.resource.data.whatsappNumber.size() >= 6
+            && request.resource.data.whatsappNumber.size() <= 30))
         && request.resource.data.status == 'active';
       allow read: if isOwner() || (signedIn() && request.auth.uid == uid);
       allow update: if isOwner()
@@ -31,7 +35,12 @@ service cloud.firestore {
         || isOwner()
         || (signedIn() && resource.data.sellerId == request.auth.uid);
       allow create: if signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['seller', 'owner']
         && request.resource.data.sellerId == request.auth.uid
+        && request.resource.data.sellerWhatsapp is string
+        && request.resource.data.sellerWhatsapp.size() >= 6
+        && request.resource.data.sellerWhatsapp.size() <= 30
         && request.resource.data.status == 'active'
         && request.resource.data.name is string
         && request.resource.data.price is number
@@ -42,6 +51,15 @@ service cloud.firestore {
           && request.resource.data.sellerId == request.auth.uid);
       allow delete: if isOwner()
         || (signedIn() && resource.data.sellerId == request.auth.uid);
+    }
+
+    match /ads/{adId} {
+      allow read: if resource.data.status == 'active' || isOwner();
+      allow create: if isOwner()
+        && request.resource.data.status == 'active'
+        && request.resource.data.image is string
+        && request.resource.data.title is string;
+      allow update, delete: if isOwner();
     }
 
     match /orders/{orderId} {

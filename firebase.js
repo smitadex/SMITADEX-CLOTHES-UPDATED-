@@ -1,6 +1,7 @@
 import firebase from "firebase/compat/app";
 import "firebase/compat/auth";
 import "firebase/compat/firestore";
+import "firebase/compat/storage";
 import { createClient } from "@supabase/supabase-js";
 
 const env = import.meta.env;
@@ -11,6 +12,7 @@ window.smitadexBackendReady = false;
 window.smitadexFirebaseReady = false;
 window.smitadexAuth = null;
 window.smitadexDb = null;
+window.smitadexStorage = null;
 window.smitadexBackendError = "";
 window.smitadexServerTimestamp = function () {
   return new Date().toISOString();
@@ -18,8 +20,11 @@ window.smitadexServerTimestamp = function () {
 
 const supabaseColumnNames = {
   fullName: "full_name",
+  whatsappNumber: "whatsapp_number",
   sellerId: "seller_id",
   sellerName: "seller_name",
+  sellerWhatsapp: "seller_whatsapp",
+  ownerId: "owner_id",
   customerName: "customer_name",
   productId: "product_id",
   productName: "product_name",
@@ -46,7 +51,7 @@ function fromDatabaseRow(value) {
 }
 
 function makeSupabaseStore(client) {
-  const allowedTables = new Set(["users", "products", "orders"]);
+  const allowedTables = new Set(["users", "products", "orders", "ads"]);
 
   function getTable(table) {
     if (!allowedTables.has(table)) {
@@ -195,11 +200,17 @@ function makeSupabaseAuth(client) {
         subscription.unsubscribe();
       };
     },
-    async createSellerAccount(email, password, fullName) {
+    async createMarketplaceAccount(email, password, fullName, role, whatsappNumber) {
       const result = await client.auth.signUp({
         email: email,
         password: password,
-        options: { data: { full_name: fullName } }
+        options: {
+          data: {
+            full_name: fullName,
+            role: role,
+            whatsapp_number: whatsappNumber
+          }
+        }
       });
       if (result.error) throw result.error;
       return {
@@ -244,6 +255,14 @@ function startFirebase() {
   const database = app.firestore();
 
   window.smitadexDb = database;
+  window.smitadexStorage = {
+    async uploadProductImage(file, userId) {
+      const path = "products/" + userId + "/" + Date.now() + "-" + Math.random().toString(36).slice(2);
+      const reference = app.storage().ref(path);
+      await reference.put(file, { contentType: file.type });
+      return reference.getDownloadURL();
+    }
+  };
   window.smitadexFirebaseReady = true;
   window.smitadexServerTimestamp = function () {
     return firebase.firestore.FieldValue.serverTimestamp();
@@ -252,13 +271,14 @@ function startFirebase() {
     onAuthStateChanged: auth.onAuthStateChanged.bind(auth),
     signInWithEmailAndPassword: auth.signInWithEmailAndPassword.bind(auth),
     signOut: auth.signOut.bind(auth),
-    async createSellerAccount(email, password, fullName) {
+    async createMarketplaceAccount(email, password, fullName, role, whatsappNumber) {
       const credential = await auth.createUserWithEmailAndPassword(email, password);
       try {
         await database.collection("users").doc(credential.user.uid).set({
           fullName: fullName,
           email: email,
-          role: "seller",
+          whatsappNumber: whatsappNumber,
+          role: role,
           status: "active",
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
@@ -281,6 +301,19 @@ function startSupabase() {
   const client = createClient(url, key);
   window.smitadexDb = makeSupabaseStore(client);
   window.smitadexAuth = makeSupabaseAuth(client);
+  window.smitadexStorage = {
+    async uploadProductImage(file, userId) {
+      const path = userId + "/" + Date.now() + "-" + Math.random().toString(36).slice(2);
+      const result = await client.storage.from("products").upload(path, file, {
+        cacheControl: "3600",
+        contentType: file.type,
+        upsert: false
+      });
+      if (result.error) throw result.error;
+      const publicUrl = client.storage.from("products").getPublicUrl(result.data.path);
+      return publicUrl.data.publicUrl;
+    }
+  };
 }
 
 try {

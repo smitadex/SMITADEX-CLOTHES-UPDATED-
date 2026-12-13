@@ -9,6 +9,7 @@ import "./product.js";
   const quantityInput = document.getElementById("orderQuantity");
   const message = document.getElementById("orderMessage");
   const directLink = document.getElementById("orderDirectLink");
+  const ownerWhatsapp = "2347048924975";
   const defaultProducts = [
     { id: "contrast-tee", name: "Contrast Tee", price: 12, currency: "USD", quantity: 8 },
     { id: "weekend-set", name: "Weekend Set", price: 21, currency: "USD", quantity: 5 },
@@ -45,6 +46,7 @@ import "./product.js";
     productsSelect.innerHTML = options.join("");
     form.querySelector('button[type="submit"]').disabled = !catalogLoaded;
     updateQuantityLimit();
+    updateDirectLink();
   }
 
   function formatPrice(price, currency) {
@@ -56,7 +58,17 @@ import "./product.js";
   function currentProduct() {
     return products.find(function (product) {
       return product.id === productsSelect.value;
-    }) || products[0];
+    }) || (productsSelect.value ? products[0] : null);
+  }
+
+  function whatsappNumber(product) {
+    const number = String(product && product.sellerWhatsapp || ownerWhatsapp).replace(/\D/g, "");
+    return number || ownerWhatsapp;
+  }
+
+  function updateDirectLink() {
+    const product = currentProduct();
+    directLink.href = "https://wa.me/" + whatsappNumber(product);
   }
 
   function updateQuantityLimit() {
@@ -67,6 +79,7 @@ import "./product.js";
   }
 
   productsSelect.addEventListener("change", updateQuantityLimit);
+  productsSelect.addEventListener("change", updateDirectLink);
   window.addEventListener("smitadex:products-updated", function (event) {
     products = event.detail || defaultProducts;
     populateProducts();
@@ -106,7 +119,7 @@ import "./product.js";
     }
 
     const text = [
-      "Hello SMITADEX MARKET PLACE, I would like to enquire about an order.",
+      "Hello, I would like to enquire about an order.",
       "",
       "Product: " + product.name,
       "Price: " + formatPrice(product.price, product.currency),
@@ -114,7 +127,7 @@ import "./product.js";
       "Name: " + customerName,
       "Phone: " + phone
     ].join("\n");
-    const whatsappUrl = "https://wa.me/2347048924975?text=" + encodeURIComponent(text);
+    const whatsappUrl = "https://wa.me/" + whatsappNumber(product) + "?text=" + encodeURIComponent(text);
     directLink.href = whatsappUrl;
     const submit = form.querySelector('button[type="submit"]');
     submit.disabled = true;

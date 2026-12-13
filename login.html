@@ -29,6 +29,15 @@
         <label id="authNameField" hidden for="authName">Your name
           <input id="authName" name="name" type="text" autocomplete="name" minlength="2">
         </label>
+        <label id="authRoleField" hidden for="authRole">I am joining as
+          <select id="authRole" name="role">
+            <option value="user">Customer</option>
+            <option value="seller">Seller</option>
+          </select>
+        </label>
+        <label id="authWhatsappField" hidden for="authWhatsapp">Seller WhatsApp number
+          <input id="authWhatsapp" name="whatsappNumber" type="tel" autocomplete="tel" maxlength="30" placeholder="e.g. +2348012345678">
+        </label>
         <label for="authEmail">Email address
           <input id="authEmail" name="email" type="email" autocomplete="email" required>
         </label>

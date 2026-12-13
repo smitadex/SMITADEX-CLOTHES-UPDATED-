@@ -5,8 +5,12 @@ import "./firebase.js";
   const setupNote = document.getElementById("dashboardSetupNote");
   const sellerDashboard = document.getElementById("sellerDashboard");
   const ownerDashboard = document.getElementById("ownerDashboard");
-  const productForm = document.getElementById("productForm");
+  const productForms = Array.from(document.querySelectorAll("[data-product-form]"));
+  const adForm = document.getElementById("ownerAdForm");
+  const sellerWhatsappForm = document.getElementById("sellerWhatsappForm");
   const logoutButton = document.getElementById("logoutButton");
+  const ownerWhatsapp = "2347048924975";
+  const validImageTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
   let currentUser = null;
   let currentProfile = null;
 
@@ -83,7 +87,8 @@ import "./firebase.js";
     const results = await Promise.all([
       window.smitadexDb.collection("users").limit(200).get(),
       window.smitadexDb.collection("products").limit(200).get(),
-      window.smitadexDb.collection("orders").orderBy("createdAt", "desc").limit(100).get()
+      window.smitadexDb.collection("orders").orderBy("createdAt", "desc").limit(100).get(),
+      window.smitadexDb.collection("ads").orderBy("createdAt", "desc").limit(100).get()
     ]);
     const users = results[0].docs.map(function (document) {
       return Object.assign({ id: document.id }, document.data());
@@ -94,19 +99,24 @@ import "./firebase.js";
     const orders = results[2].docs.map(function (document) {
       return Object.assign({ id: document.id }, document.data());
     });
+    const ads = results[3].docs.map(function (document) {
+      return Object.assign({ id: document.id }, document.data());
+    });
 
     document.getElementById("adminSellerCount").textContent = String(users.filter(function (user) {
       return user.role === "seller";
     }).length);
+    document.getElementById("adminUserCount").textContent = String(users.length);
     document.getElementById("adminProductCount").textContent = String(products.length);
     document.getElementById("adminOrderCount").textContent = String(orders.length);
 
     const usersBody = document.getElementById("adminUsersBody");
     usersBody.innerHTML = users.length ? users.map(function (user) {
       return "<tr><td><strong>" + escapeHtml(user.fullName || "Marketplace member") + "</strong></td><td>" +
-        escapeHtml(user.email) + "</td><td>" + escapeHtml(user.role || "seller") +
+        escapeHtml(user.email) + "</td><td>" + escapeHtml(user.role || "user") + "</td><td>" +
+        escapeHtml(user.whatsappNumber || "—") +
         "</td><td><span class=\"table-status\">" + escapeHtml(user.status || "active") + "</span></td></tr>";
-    }).join("") : '<tr><td colspan="4">No accounts have registered yet.</td></tr>';
+    }).join("") : '<tr><td colspan="5">No accounts have registered yet.</td></tr>';
 
     const productsBody = document.getElementById("adminProductsBody");
     productsBody.innerHTML = products.length ? products.map(function (product) {
@@ -129,17 +139,26 @@ import "./firebase.js";
         escapeHtml(order.phone) + '</td><td><select class="table-select" aria-label="Order status" data-order-status="' +
         escapeHtml(order.id) + '">' + options + "</select></td><td><span class=\"table-status\">Update on change</span></td></tr>";
     }).join("") : '<tr><td colspan="5">No customer enquiries yet.</td></tr>';
+
+    const adsBody = document.getElementById("ownerAdsBody");
+    adsBody.innerHTML = ads.length ? ads.map(function (ad) {
+      return "<tr><td><strong>" + escapeHtml(ad.title || "Marketplace advertisement") +
+        "</strong><small>" + escapeHtml(ad.description || "") + "</small></td><td><span class=\"table-status\">" +
+        escapeHtml(ad.status || "active") + '</span></td><td><button class="table-action" type="button" data-delete-ad="' +
+        escapeHtml(ad.id) + '">Remove</button></td></tr>';
+    }).join("") : '<tr><td colspan="3">No advertisements have been posted.</td></tr>';
   }
 
   async function handleProductSubmit(event) {
     event.preventDefault();
-    const formData = new FormData(productForm);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
     const name = String(formData.get("name") || "").trim();
     const description = String(formData.get("description") || "").trim();
     const price = Number(formData.get("price"));
     const quantity = Number(formData.get("quantity"));
     const category = String(formData.get("category") || "").trim();
-    const image = String(formData.get("image") || "").trim();
+    const imageFile = formData.get("imageFile");
 
     if (!name || !description || !category || !Number.isFinite(price) || price <= 0 ||
         !Number.isInteger(quantity) || quantity < 1) {
@@ -147,9 +166,23 @@ import "./firebase.js";
       return;
     }
 
-    const submit = productForm.querySelector('button[type="submit"]');
+    if (!imageFile || !imageFile.size || !validImageTypes.includes(imageFile.type) || imageFile.size > 5 * 1024 * 1024) {
+      window.smitadexShowMessage(message, "Choose a JPG, PNG, WebP, or GIF image smaller than 5 MB.", true);
+      return;
+    }
+    if (!window.smitadexStorage) {
+      window.smitadexShowMessage(message, "Image uploads are not configured for this backend.", true);
+      return;
+    }
+    if (currentProfile.role === "seller" && !currentProfile.whatsappNumber) {
+      window.smitadexShowMessage(message, "Save your WhatsApp number before publishing products.", true);
+      return;
+    }
+
+    const submit = form.querySelector('button[type="submit"]');
     submit.disabled = true;
     try {
+      const image = await window.smitadexStorage.uploadProductImage(imageFile, currentUser.uid);
       await window.smitadexDb.collection("products").add({
         name: name,
         description: description,
@@ -157,15 +190,97 @@ import "./firebase.js";
         price: price,
         currency: String(formData.get("currency")),
         quantity: quantity,
-        image: image || "IMG_2631.PNG",
+        image: image,
         sellerId: currentUser.uid,
         sellerName: currentProfile.fullName || currentUser.email,
+        sellerWhatsapp: currentProfile.whatsappNumber || ownerWhatsapp,
         status: "active",
         createdAt: window.smitadexServerTimestamp()
       });
-      productForm.reset();
+      form.reset();
       window.smitadexShowMessage(message, "Product published to the marketplace.", false);
-      await loadSellerProducts();
+      if (currentProfile.role === "owner") await loadOwnerDashboard();
+      else await loadSellerProducts();
+    } catch (error) {
+      showError(error);
+    } finally {
+      submit.disabled = false;
+    }
+  }
+
+  async function handleAdSubmit(event) {
+    event.preventDefault();
+    const formData = new FormData(adForm);
+    const title = String(formData.get("title") || "").trim();
+    const description = String(formData.get("description") || "").trim();
+    const imageFile = formData.get("imageFile");
+    if (!title || !imageFile || !imageFile.size || !validImageTypes.includes(imageFile.type) ||
+        imageFile.size > 5 * 1024 * 1024) {
+      window.smitadexShowMessage(message, "Add an ad title and choose a JPG, PNG, WebP, or GIF image smaller than 5 MB.", true);
+      return;
+    }
+    if (!window.smitadexStorage) {
+      window.smitadexShowMessage(message, "Image uploads are not configured for this backend.", true);
+      return;
+    }
+
+    const submit = adForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    try {
+      const image = await window.smitadexStorage.uploadProductImage(imageFile, currentUser.uid);
+      await window.smitadexDb.collection("ads").add({
+        title: title,
+        description: description,
+        image: image,
+        ownerId: currentUser.uid,
+        status: "active",
+        createdAt: window.smitadexServerTimestamp()
+      });
+      adForm.reset();
+      window.smitadexShowMessage(message, "Advertisement published across the marketplace.", false);
+      await loadOwnerDashboard();
+      window.dispatchEvent(new CustomEvent("smitadex:ads-updated"));
+    } catch (error) {
+      showError(error);
+    } finally {
+      submit.disabled = false;
+    }
+  }
+
+  async function handleWhatsappSubmit(event) {
+    event.preventDefault();
+    const whatsappNumber = String(new FormData(sellerWhatsappForm).get("whatsappNumber") || "").trim();
+    const digits = whatsappNumber.replace(/\D/g, "");
+    if (digits.length < 6 || digits.length > 15) {
+      window.smitadexShowMessage(message, "Enter a valid WhatsApp number including its country code.", true);
+      return;
+    }
+    const submit = sellerWhatsappForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    try {
+      await window.smitadexDb.collection("users").doc(currentUser.uid).update({
+        whatsappNumber: whatsappNumber
+      });
+      currentProfile.whatsappNumber = whatsappNumber;
+      try {
+        const products = await window.smitadexDb.collection("products")
+          .where("sellerId", "==", currentUser.uid)
+          .get();
+        await Promise.all(products.docs.map(function (product) {
+          return window.smitadexDb.collection("products").doc(product.id).update({
+            sellerWhatsapp: whatsappNumber
+          });
+        }));
+      } catch (error) {
+        window.smitadexShowMessage(
+          message,
+          "Your WhatsApp number was saved, but some existing product listings could not be updated: " +
+            (error.message || "unknown error"),
+          true
+        );
+        return;
+      }
+      window.smitadexShowMessage(message, "Your WhatsApp number has been saved.", false);
     } catch (error) {
       showError(error);
     } finally {
@@ -174,6 +289,21 @@ import "./firebase.js";
   }
 
   async function handleDashboardClick(event) {
+    const adButton = event.target.closest("[data-delete-ad]");
+    if (adButton) {
+      if (!window.confirm("Remove this advertisement from the marketplace?")) return;
+      adButton.disabled = true;
+      try {
+        await window.smitadexDb.collection("ads").doc(adButton.dataset.deleteAd).delete();
+        window.smitadexShowMessage(message, "Advertisement removed.", false);
+        await loadOwnerDashboard();
+        window.dispatchEvent(new CustomEvent("smitadex:ads-updated"));
+      } catch (error) {
+        adButton.disabled = false;
+        showError(error);
+      }
+      return;
+    }
     const button = event.target.closest("[data-delete-product]");
     if (!button) return;
     if (!window.confirm("Remove this product from the marketplace?")) return;
@@ -220,7 +350,11 @@ import "./firebase.js";
       showError(error);
     }
   });
-  productForm.addEventListener("submit", handleProductSubmit);
+  productForms.forEach(function (form) {
+    form.addEventListener("submit", handleProductSubmit);
+  });
+  if (adForm) adForm.addEventListener("submit", handleAdSubmit);
+  if (sellerWhatsappForm) sellerWhatsappForm.addEventListener("submit", handleWhatsappSubmit);
   sellerDashboard.addEventListener("click", handleDashboardClick);
   ownerDashboard.addEventListener("click", handleDashboardClick);
   ownerDashboard.addEventListener("change", handleOrderStatusChange);
@@ -246,9 +380,12 @@ import "./firebase.js";
       if (currentProfile.role === "owner") {
         ownerDashboard.hidden = false;
         await loadOwnerDashboard();
-      } else {
+      } else if (currentProfile.role === "seller") {
         sellerDashboard.hidden = false;
+        document.getElementById("sellerWhatsapp").value = currentProfile.whatsappNumber || "";
         await loadSellerProducts();
+      } else {
+        window.location.replace("index.html");
       }
     } catch (error) {
       showError(error);

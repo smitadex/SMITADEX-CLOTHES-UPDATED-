@@ -934,6 +934,7 @@ h1, h2 {
   font-weight: 700;
 }
 .account-card input,
+.account-card select,
 .dashboard-form input,
 .dashboard-form textarea,
 .dashboard-form select,
@@ -953,6 +954,7 @@ h1, h2 {
 }
 .dashboard-form textarea { resize: vertical; }
 .account-card input:focus,
+.account-card select:focus,
 .dashboard-form input:focus,
 .dashboard-form textarea:focus,
 .dashboard-form select:focus,
@@ -1029,6 +1031,46 @@ h1, h2 {
 .owner-setup-note { margin-top: 0; }
 .button-plain { background: transparent; cursor: pointer; font-family: inherit; }
 
+.marketplace-ads {
+  display: grid;
+  gap: 14px;
+  margin-top: 30px;
+  margin-bottom: 30px;
+}
+.marketplace-ads[hidden] { display: none; }
+.marketplace-ad {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(140px, .7fr) minmax(0, 1.3fr) auto;
+  align-items: center;
+  gap: 25px;
+  overflow: hidden;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--white);
+}
+.marketplace-ad img { width: 100%; max-height: 210px; border-radius: 12px; object-fit: cover; }
+.marketplace-ad .eyebrow { margin-bottom: 8px; color: #71884c; }
+.marketplace-ad h2 { margin: 0 0 8px; font-size: clamp(20px, 3vw, 30px); }
+.marketplace-ad p:last-child { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.ad-dismiss { align-self: start; padding: 3px 8px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 25px; line-height: 1; cursor: pointer; }
+.owner-chat-link {
+  position: fixed;
+  z-index: 20;
+  right: 20px;
+  bottom: 20px;
+  padding: 13px 17px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 999px;
+  background: var(--forest);
+  box-shadow: 0 8px 25px rgba(20,30,20,.18);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+}
+.owner-chat-link span { margin-left: 6px; color: var(--lime); }
+
 .order-form-section { display: grid; grid-template-columns: .8fr 1.2fr; gap: 80px; padding-top: 88px; padding-bottom: 100px; }
 .order-form-intro h2 { margin: 15px 0; font-size: clamp(34px, 4vw, 47px); }
 .order-form-intro > p:last-child { max-width: 350px; color: var(--muted); font-size: 12px; line-height: 1.8; }
@@ -1048,6 +1090,7 @@ h1, h2 {
   .dashboard-columns { grid-template-columns: 1fr; }
   .dashboard-panel { padding: 20px 15px; }
   .owner-banner { align-items: start; flex-direction: column; padding: 22px; }
+  .marketplace-ad { grid-template-columns: minmax(90px, .7fr) minmax(0, 1.3fr) auto; gap: 12px; padding: 12px; }
   .order-form-section { grid-template-columns: 1fr; gap: 25px; padding-top: 65px; padding-bottom: 70px; }
 }
 
@@ -1056,4 +1099,9 @@ h1, h2 {
   .dashboard-table th,
   .dashboard-table td { padding-right: 9px; padding-left: 9px; }
   .account-card { padding: 25px 21px; }
+  .marketplace-ad { grid-template-columns: 1fr auto; align-items: start; }
+  .marketplace-ad img { grid-column: 1 / -1; max-height: 180px; }
+  .marketplace-ad > div { grid-column: 1; grid-row: 2; }
+  .marketplace-ad .ad-dismiss { grid-column: 2; grid-row: 2; }
+  .owner-chat-link { right: 12px; bottom: 12px; padding: 11px 14px; }
 }

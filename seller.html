@@ -38,10 +38,17 @@
         <article class="dashboard-stat"><span>INVENTORY</span><strong id="sellerStockCount">—</strong><small>Items currently available</small></article>
         <article class="dashboard-stat"><span>ACCOUNT TYPE</span><strong>Seller</strong><small>Manage your own listings</small></article>
       </div>
+      <section class="dashboard-panel">
+        <div class="panel-heading"><div><p class="eyebrow">CUSTOMER CONTACT</p><h2>Your WhatsApp number</h2></div></div>
+        <form id="sellerWhatsappForm" class="dashboard-form">
+          <label for="sellerWhatsapp">WhatsApp number customers should use<input id="sellerWhatsapp" name="whatsappNumber" type="tel" autocomplete="tel" maxlength="30" placeholder="+2348012345678" required></label>
+          <button class="button button-dark" type="submit">Save number</button>
+        </form>
+      </section>
       <div class="dashboard-columns">
         <section class="dashboard-panel">
           <div class="panel-heading"><div><p class="eyebrow">ADD TO YOUR SHOP</p><h2>New product</h2></div></div>
-          <form id="productForm" class="dashboard-form">
+          <form id="productForm" class="dashboard-form" data-product-form>
             <label for="productName">Product name<input id="productName" name="name" maxlength="80" required></label>
             <label for="productDescription">Short description<textarea id="productDescription" name="description" rows="3" maxlength="300" required></textarea></label>
             <div class="form-row">
@@ -52,7 +59,7 @@
               <label for="productQuantity">Stock<input id="productQuantity" name="quantity" type="number" min="1" step="1" required></label>
               <label for="productCategory">Category<input id="productCategory" name="category" maxlength="40" placeholder="e.g. Tops" required></label>
             </div>
-            <label for="productImage">Product image URL <span class="field-hint">Optional — use a publicly accessible image URL.</span><input id="productImage" name="image" type="url" placeholder="https://"></label>
+            <label for="productImageFile">Product photo <span class="field-hint">Upload a JPG, PNG, WebP, or GIF (up to 5 MB), or take a photo on your phone.</span><input id="productImageFile" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" required></label>
             <button class="button button-dark" type="submit">Publish product <span aria-hidden="true">↗</span></button>
           </form>
         </section>
@@ -61,7 +68,7 @@
           <div class="table-wrap">
             <table class="dashboard-table">
               <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Status</th><th>Action</th></tr></thead>
-              <tbody id="sellerProductsBody"><tr><td colspan="4">Loading your products…</td></tr></tbody>
+              <tbody id="sellerProductsBody"><tr><td colspan="5">Loading your products…</td></tr></tbody>
             </table>
           </div>
         </section>
@@ -75,15 +82,51 @@
       </div>
       <div class="dashboard-stats">
         <article class="dashboard-stat"><span>SELLER ACCOUNTS</span><strong id="adminSellerCount">—</strong><small>Registered marketplace sellers</small></article>
+        <article class="dashboard-stat"><span>REGISTERED USERS</span><strong id="adminUserCount">—</strong><small>Customers and sellers</small></article>
         <article class="dashboard-stat"><span>PRODUCT LISTINGS</span><strong id="adminProductCount">—</strong><small>Across all seller accounts</small></article>
         <article class="dashboard-stat"><span>ORDER ENQUIRIES</span><strong id="adminOrderCount">—</strong><small>Recent customer requests</small></article>
       </div>
+      <section class="dashboard-panel">
+        <div class="panel-heading"><div><p class="eyebrow">ADD TO THE MARKETPLACE</p><h2>New product</h2></div></div>
+        <form id="ownerProductForm" class="dashboard-form" data-product-form>
+          <label for="ownerProductName">Product name<input id="ownerProductName" name="name" maxlength="80" required></label>
+          <label for="ownerProductDescription">Short description<textarea id="ownerProductDescription" name="description" rows="3" maxlength="300" required></textarea></label>
+          <div class="form-row">
+            <label for="ownerProductPrice">Price<input id="ownerProductPrice" name="price" type="number" min="0.01" step="0.01" required></label>
+            <label for="ownerProductCurrency">Currency<select id="ownerProductCurrency" name="currency"><option value="NGN">NGN (₦)</option><option value="USD">USD ($)</option></select></label>
+          </div>
+          <div class="form-row">
+            <label for="ownerProductQuantity">Stock<input id="ownerProductQuantity" name="quantity" type="number" min="1" step="1" required></label>
+            <label for="ownerProductCategory">Category<input id="ownerProductCategory" name="category" maxlength="40" placeholder="e.g. Tops" required></label>
+          </div>
+          <label for="ownerProductImageFile">Product photo <span class="field-hint">Upload a JPG, PNG, WebP, or GIF (up to 5 MB), or take a photo on your phone.</span><input id="ownerProductImageFile" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" required></label>
+          <button class="button button-dark" type="submit">Publish product <span aria-hidden="true">↗</span></button>
+        </form>
+      </section>
+      <section class="dashboard-panel">
+        <div class="panel-heading"><div><p class="eyebrow">MARKETPLACE PROMOTION</p><h2>Post an advertisement</h2></div></div>
+        <form id="ownerAdForm" class="dashboard-form">
+          <label for="ownerAdTitle">Ad title<input id="ownerAdTitle" name="title" maxlength="80" required></label>
+          <label for="ownerAdDescription">Short message<textarea id="ownerAdDescription" name="description" rows="2" maxlength="200"></textarea></label>
+          <label for="ownerAdImageFile">Advertisement picture <span class="field-hint">Upload a JPG, PNG, WebP, or GIF (up to 5 MB), or take a photo on your phone.</span><input id="ownerAdImageFile" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" required></label>
+          <button class="button button-dark" type="submit">Publish advertisement <span aria-hidden="true">↗</span></button>
+        </form>
+      </section>
+      <section class="dashboard-panel dashboard-table-panel">
+        <div class="panel-heading"><div><p class="eyebrow">LIVE PROMOTIONS</p><h2>Advertisements</h2></div></div>
+        <div class="table-wrap">
+          <table class="dashboard-table">
+            <thead><tr><th>Advertisement</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="ownerAdsBody"><tr><td colspan="3">Loading advertisements…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
       <div class="dashboard-panel dashboard-table-panel">
         <div class="panel-heading"><div><p class="eyebrow">MARKETPLACE</p><h2>Seller accounts</h2></div></div>
         <div class="table-wrap">
           <table class="dashboard-table">
-            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
-            <tbody id="adminUsersBody"><tr><td colspan="4">Loading seller accounts…</td></tr></tbody>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>WhatsApp</th><th>Status</th></tr></thead>
+            <tbody id="adminUsersBody"><tr><td colspan="5">Loading marketplace users…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -105,10 +148,13 @@
           </table>
         </div>
       </div>
-      <p class="setup-note owner-setup-note">To enable the owner account, create the Firebase Auth user <strong>smitadexowner@gmail.com</strong>, then create its <code>users/{uid}</code> profile with <code>role: "owner"</code> and <code>status: "active"</code>. Never put the account password in website files.</p>
+      <p class="setup-note owner-setup-note">To enable owner access, create the account in your selected backend and set its <code>users/{uid}</code> profile to <code>role: "owner"</code> and <code>status: "active"</code>. Never put the account password in website files.</p>
     </section>
   </main>
 
+  <section id="marketplaceAds" class="marketplace-ads" aria-label="Marketplace advertisements" hidden></section>
+  <a class="owner-chat-link" href="https://wa.me/2347048924975?text=Hello%2C%20I%20would%20like%20to%20chat%20with%20the%20marketplace%20owner." target="_blank" rel="noopener noreferrer">Chat with owner <span aria-hidden="true">↗</span></a>
+  <script type="module" src="./ads.js"></script>
   <script type="module" src="./account.js"></script>
 </body>
 </html>
